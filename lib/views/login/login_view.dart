@@ -21,6 +21,7 @@ class LoginView extends StatefulWidget {
   @override
   State<LoginView> createState() => _LoginViewState();
 }
+
 class _LoginViewState extends State<LoginView> {
   // Common
   AuthTab _selectedTab = AuthTab.login;
@@ -39,10 +40,14 @@ class _LoginViewState extends State<LoginView> {
   final TextEditingController _regPassController = TextEditingController();
   final TextEditingController _regPassConfirmController =
       TextEditingController();
-  final TextEditingController _regReferralController =
-      TextEditingController();
+  final TextEditingController _regReferralController = TextEditingController();
   bool _isAccepted = false;
   bool _isKvkkAccepted = false;
+
+  /// Kayıtta seçilen hesap türü: `usta` / `satici`. Seçilmeden kayıt olunmaz,
+  /// çünkü tür sonradan uygulamadan değiştirilemez.
+  String? _regUserType;
+  bool get _regIsSeller => _regUserType == 'satici';
 
   static const Color brandBlue = Color(0xFF3B71F3);
 
@@ -244,9 +249,7 @@ class _LoginViewState extends State<LoginView> {
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const ForgotPasswordView(),
-              ),
+              MaterialPageRoute(builder: (_) => const ForgotPasswordView()),
             ),
             style: TextButton.styleFrom(
               padding: EdgeInsets.zero,
@@ -272,10 +275,7 @@ class _LoginViewState extends State<LoginView> {
             final identifier = !_isPhoneInput
                 ? _emailController.text
                 : '+90${_phoneLoginController.text}';
-            await viewModel.login(
-              identifier,
-              _passwordController.text,
-            );
+            await viewModel.login(identifier, _passwordController.text);
             if (viewModel.user != null && mounted) {
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(builder: (_) => const HomeView()),
@@ -293,6 +293,8 @@ class _LoginViewState extends State<LoginView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _buildUserTypeSelector(),
+        SizedBox(height: SizeTokens.p24),
         _buildTextField(
           controller: _regNameController,
           hint: "Ad Soyad",
@@ -341,21 +343,24 @@ class _LoginViewState extends State<LoginView> {
             }),
           ],
         ),
-        SizedBox(height: SizeTokens.p16),
-        _buildTextField(
-          controller: _regReferralController,
-          hint: "Davet kodu (isteğe bağlı)",
-          icon: Icons.card_giftcard_rounded,
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.done,
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp('[a-zA-Z0-9]')),
-            LengthLimitingTextInputFormatter(12),
-            TextInputFormatter.withFunction(
-              (_, v) => v.copyWith(text: v.text.toUpperCase()),
-            ),
-          ],
-        ),
+        // Satıcı hesaplar davet kodu giremez (sunucu da uygulamaz).
+        if (!_regIsSeller) ...[
+          SizedBox(height: SizeTokens.p16),
+          _buildTextField(
+            controller: _regReferralController,
+            hint: "Davet kodu (isteğe bağlı)",
+            icon: Icons.card_giftcard_rounded,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.done,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp('[a-zA-Z0-9]')),
+              LengthLimitingTextInputFormatter(12),
+              TextInputFormatter.withFunction(
+                (_, v) => v.copyWith(text: v.text.toUpperCase()),
+              ),
+            ],
+          ),
+        ],
         SizedBox(height: SizeTokens.p16),
         // Üyelik & Kullanım Sözleşmesi
         Row(
@@ -480,6 +485,14 @@ class _LoginViewState extends State<LoginView> {
           text: "Kayıt Ol",
           isLoading: viewModel.isLoading,
           onPressed: () async {
+            if (_regUserType == null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text("Lütfen usta mı satıcı mı olduğunu seçin."),
+                ),
+              );
+              return;
+            }
             if (!_isAccepted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -504,7 +517,8 @@ class _LoginViewState extends State<LoginView> {
               phone: '+90${_regPhoneController.text}',
               password: _regPassController.text,
               passwordConfirmation: _regPassConfirmController.text,
-              referralCode: _regReferralController.text,
+              referralCode: _regIsSeller ? null : _regReferralController.text,
+              userType: _regUserType,
             );
             final messenger = ScaffoldMessenger.of(context);
             final success = await viewModel.register(request);
@@ -531,6 +545,125 @@ class _LoginViewState extends State<LoginView> {
         if (viewModel.errorMessage != null)
           _buildErrorMessage(viewModel.errorMessage!),
       ],
+    );
+  }
+
+  Widget _buildUserTypeSelector() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          "Usta mısın, satıcı mısın?",
+          style: TextStyle(
+            color: AppColors.darkBlue,
+            fontSize: SizeTokens.f16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        SizedBox(height: SizeTokens.p12),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _buildUserTypeOption(
+                  value: 'usta',
+                  title: "Ustayım",
+                  subtitle: "Barkod okut, DryPara kazan",
+                  icon: Icons.handyman_outlined,
+                ),
+              ),
+              SizedBox(width: SizeTokens.p12),
+              Expanded(
+                child: _buildUserTypeOption(
+                  value: 'satici',
+                  title: "Satıcıyım",
+                  subtitle: "Usta davet et, DryPara kazan",
+                  icon: Icons.storefront_outlined,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: SizeTokens.p8),
+        Text(
+          "Hesap türü sonradan değiştirilemez.",
+          style: TextStyle(
+            // ignore: deprecated_member_use
+            color: AppColors.darkBlue.withOpacity(0.6),
+            fontSize: SizeTokens.f12,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildUserTypeOption({
+    required String value,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+  }) {
+    final selected = _regUserType == value;
+    return Material(
+      color: selected ? const Color(0xFFEEF3FF) : AppColors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SizeTokens.r20),
+        side: BorderSide(
+          color: selected
+              ? brandBlue
+              // ignore: deprecated_member_use
+              : AppColors.darkBlue.withOpacity(0.2),
+          width: selected ? 2 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(SizeTokens.r20),
+        onTap: () => setState(() => _regUserType = value),
+        child: Padding(
+          padding: EdgeInsets.all(SizeTokens.p12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, color: brandBlue, size: SizeTokens.p32),
+                  const Spacer(),
+                  Icon(
+                    selected
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    color: selected
+                        ? brandBlue
+                        // ignore: deprecated_member_use
+                        : AppColors.darkBlue.withOpacity(0.3),
+                    size: SizeTokens.p20,
+                  ),
+                ],
+              ),
+              SizedBox(height: SizeTokens.p8),
+              Text(
+                title,
+                style: TextStyle(
+                  color: AppColors.darkBlue,
+                  fontSize: SizeTokens.f14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: SizeTokens.p4),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  // ignore: deprecated_member_use
+                  color: AppColors.darkBlue.withOpacity(0.7),
+                  fontSize: SizeTokens.f12,
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

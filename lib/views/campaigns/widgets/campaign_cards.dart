@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../app/app_theme.dart';
 import '../../../core/responsive/size_tokens.dart';
+import '../../../core/utils/account_type.dart';
 import '../../../core/utils/format_utils.dart';
 import '../../../core/widgets/app_ui.dart';
 import '../../../models/campaign_models.dart';
@@ -429,7 +430,9 @@ class _CampaignCardState extends State<CampaignCard> {
                       size: SizeTokens.p24,
                     ),
                   ),
-                if (!s.completed && s.eligible) ...[
+                if (!s.completed &&
+                    s.eligible &&
+                    !isSellerAccount(context)) ...[
                   SizedBox(width: SizeTokens.p4),
                   ElevatedButton.icon(
                     onPressed: () => Navigator.of(context).push(
@@ -1020,6 +1023,8 @@ class MultiplierCampaignCard extends StatelessWidget {
     final active = c.eligible;
     final left = timeLeft(c.endsAt);
     final cities = (c.cities ?? const []).join(', ');
+    // Satıcı barkod okutamaz: QR / adres yönlendirmesi gösterilmez.
+    final seller = isSellerAccount(context, listen: false);
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,
@@ -1084,43 +1089,45 @@ class MultiplierCampaignCard extends StatelessWidget {
                       : '$cities (kayıtlı adresin bu şehirde olmalı)',
                 ),
               ],
-              SizedBox(height: SizeTokens.p20),
-              SizedBox(
-                height: SizeTokens.p48,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.of(sheet).pop();
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => active
-                            ? const QrScannerView()
-                            : const AddressesView(),
-                      ),
-                    );
-                  },
-                  icon: Icon(
-                    active
-                        ? Icons.qr_code_scanner_rounded
-                        : Icons.add_location_alt_outlined,
-                    size: SizeTokens.p20,
-                  ),
-                  label: Text(
-                    active ? 'QR Tara' : 'Adreslerimi düzenle',
-                    style: TextStyle(
-                      fontSize: SizeTokens.f14,
-                      fontWeight: FontWeight.w700,
+              if (!seller) ...[
+                SizedBox(height: SizeTokens.p20),
+                SizedBox(
+                  height: SizeTokens.p48,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(sheet).pop();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => active
+                              ? const QrScannerView()
+                              : const AddressesView(),
+                        ),
+                      );
+                    },
+                    icon: Icon(
+                      active
+                          ? Icons.qr_code_scanner_rounded
+                          : Icons.add_location_alt_outlined,
+                      size: SizeTokens.p20,
                     ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.blue,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(SizeTokens.r12),
+                    label: Text(
+                      active ? 'QR Tara' : 'Adreslerimi düzenle',
+                      style: TextStyle(
+                        fontSize: SizeTokens.f14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.blue,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(SizeTokens.r12),
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../app/app_theme.dart';
 import '../../core/responsive/size_config.dart';
 import '../../core/responsive/size_tokens.dart';
+import '../../core/utils/account_type.dart';
 import '../../core/utils/format_utils.dart';
 import '../../core/widgets/app_ui.dart';
 import '../../core/widgets/dp_symbol.dart';
@@ -74,7 +75,8 @@ class _ReferralViewState extends State<ReferralView> {
                 _CodeCard(code: s.code, shareText: s.shareText),
                 SizedBox(height: SizeTokens.p16),
                 _StatsRow(stats: s.stats),
-                if (s.rules.canApply) ...[
+                // Satıcı davet kodu giremez (sunucu da can_apply=false yollar).
+                if (s.rules.canApply && !isSellerAccount(context)) ...[
                   SizedBox(height: SizeTokens.p32),
                   const AppSectionHeader('Davet Kodun Var mı?'),
                   const _ApplyCodeCard(),

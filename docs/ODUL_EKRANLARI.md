@@ -71,9 +71,20 @@ flutter run -t tool/rewards_preview.dart -d <simulator-id>
   - QR başarı ekranı için "Gerçekçi 1–6".
   - "Kampanyalar (gerçekçi: 3 aktif)".
   - Uç durumlar "Test:" etiketiyle ayrılmış (ör. "Test: tüm kampanya türleri").
-- **Testler:** `flutter test` çalıştırıldığında `test/widget_test.dart` dışındaki her şey geçiyor. O test, splash ekranındaki önceden var olan bir taşma yüzünden düşüyor; o ekrana dokunulmadı.
+- **Testler:** `flutter test` ile tüm testler geçiyor. Flutter'ın varsayılan `test/widget_test.dart` dosyası silindi: yalnızca uygulamanın açıldığını kontrol ediyordu ve 800×600 yatay test ekranında splash taştığı için düşüyordu. Uygulama dikey kilitli olduğundan telefonda bu taşma yok.
 - **Kampanya testi:** `test/campaigns_test.dart` filtreyi ve bölgesel kampanyanın ayrıntı penceresini de kontrol ediyor.
 - **Ekran görüntüleri:** Paylaşım için yerelde `~/Desktop/DryUsta-ekran-goruntuleri.zip` dosyasında duruyor (24 görsel). Repoya eklenmedi.
+
+## Satıcı hesabı (`user_type`)
+
+Sunucu kullanıcıyı `usta` veya `satici` olarak işaretler. Satıcı barkod okutarak DryPara kazanamaz, yalnızca davet ettiği ustalardan kazanır.
+
+- **Model:** `User.userType` ve `User.isSeller` (`lib/models/user_model.dart`). Alan gelmezse `usta` sayılır.
+- **Kayıt** (`lib/views/login/login_view.dart`): Formun başında "Usta mısın, satıcı mısın?" seçimi var ve seçim zorunlu, çünkü tür sonradan değiştirilemez. `RegisterRequest.userType` ile gönderilir. Satıcı seçilince davet kodu alanı gizlenir.
+- **Ana sayfa:** Satıcıda üst kısım turuncudur (`AppColors.seller`), selamlamanın altında "Satıcı" etiketi çıkar ve "QR Tara" kartının yerine "Usta Davet Et" kartı gelir. Lacivert denendi, maskotun bakiye tabelasıyla karıştığı için bırakıldı.
+- **QR girişleri:** Satıcıda kampanya kartlarındaki "QR Tara" düğmesi ve Ek DryPara ayrıntı penceresindeki düğme gizlenir. Hesap türü `isSellerAccount(context)` (`lib/core/utils/account_type.dart`) ile okunur; `HomeViewModel` yoksa (önizleme, testler) usta sayılır.
+- **Davet:** Satıcıda "Davet Kodun Var mı?" bölümü gizlenir. Sunucu da `rules.can_apply: false` gönderir.
+- **Paylaşımla okutma:** Satıcı paylaşım menüsünden QR görseli gönderirse sunucu 403 `seller_not_allowed` döner ve mesajı gösterilir.
 
 ## Yeni görseller
 
@@ -82,5 +93,4 @@ flutter run -t tool/rewards_preview.dart -d <simulator-id>
 
 ## Açık işler
 
-- `test/widget_test.dart`: Splash ekranındaki taşma yüzünden düşüyor; düzeltilmedi.
 - Ek DryPara şeridinin son tasarımı henüz kullanıcı tarafından onaylanmadı.

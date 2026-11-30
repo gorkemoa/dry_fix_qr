@@ -7,6 +7,9 @@ class AppColors {
   static const Color blue = Color(0xFF0094BF);
   static const Color background = Color(0xFFF8F9FE);
   static const Color white = Colors.white;
+
+  /// Satıcı hesabının ana ekran rengi (ustanın mavisinden ayırt edilsin diye).
+  static const Color seller = Color(0xFFE8792B);
 }
 
 class AppTheme {

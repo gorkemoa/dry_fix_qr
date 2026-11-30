@@ -10,6 +10,12 @@ class HomeHeader extends StatelessWidget {
   final VoidCallback? onCartTap;
   final VoidCallback? onNotificationTap;
 
+  /// Üst alanın zemin rengi (satıcı hesabında farklı).
+  final Color color;
+
+  /// Selamlamanın altında gösterilen hesap etiketi (ör. "Satıcı").
+  final String? accountLabel;
+
   const HomeHeader({
     super.key,
     required this.userName,
@@ -17,6 +23,8 @@ class HomeHeader extends StatelessWidget {
     this.cartItemCount = 0,
     this.onCartTap,
     this.onNotificationTap,
+    this.color = AppColors.blue,
+    this.accountLabel,
   });
 
   String get _greeting {
@@ -60,7 +68,7 @@ class HomeHeader extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: AppColors.blue,
+      color: color,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -114,6 +122,41 @@ class HomeHeader extends StatelessWidget {
                               fontWeight: FontWeight.w400,
                             ),
                           ),
+                          if (accountLabel != null) ...[
+                            SizedBox(height: SizeTokens.p8),
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: SizeTokens.p10,
+                                vertical: SizeTokens.p4,
+                              ),
+                              decoration: BoxDecoration(
+                                // ignore: deprecated_member_use
+                                color: Colors.white.withOpacity(0.16),
+                                borderRadius: BorderRadius.circular(
+                                  SizeTokens.r20,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.storefront_rounded,
+                                    color: Colors.white,
+                                    size: SizeTokens.p16,
+                                  ),
+                                  SizedBox(width: SizeTokens.p4),
+                                  Text(
+                                    accountLabel!,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: SizeTokens.f12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),

@@ -1,4 +1,5 @@
 import 'referral_model.dart';
+
 class User {
   final int id;
   final String name;
@@ -10,6 +11,12 @@ class User {
   final int welcomeBonusClaimed;
   final UserGames? games;
 
+  /// Hesap türü: `usta` (barkod okutur) veya `satici` (yalnızca davetten
+  /// kazanır). Sunucu göndermezse `usta` sayılır.
+  final String userType;
+
+  bool get isSeller => userType == 'satici';
+
   User({
     required this.id,
     required this.name,
@@ -20,6 +27,7 @@ class User {
     this.birthDate,
     this.welcomeBonusClaimed = 0,
     this.games,
+    this.userType = 'usta',
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -35,6 +43,7 @@ class User {
       games: json['games'] is Map<String, dynamic>
           ? UserGames.fromJson(json['games'] as Map<String, dynamic>)
           : null,
+      userType: json['user_type'] as String? ?? 'usta',
     );
   }
 
@@ -48,6 +57,7 @@ class User {
     String? birthDate,
     int? welcomeBonusClaimed,
     UserGames? games,
+    String? userType,
   }) {
     return User(
       id: id ?? this.id,
@@ -59,6 +69,7 @@ class User {
       birthDate: birthDate ?? this.birthDate,
       welcomeBonusClaimed: welcomeBonusClaimed ?? this.welcomeBonusClaimed,
       games: games ?? this.games,
+      userType: userType ?? this.userType,
     );
   }
 
@@ -73,6 +84,7 @@ class User {
       'birth_date': birthDate,
       'welcome_bonus_claimed': welcomeBonusClaimed,
       'games': games?.toJson(),
+      'user_type': userType,
     };
   }
 }
@@ -183,6 +195,10 @@ class RegisterRequest {
   /// İsteğe bağlı arkadaş davet kodu.
   final String? referralCode;
 
+  /// Hesap türü: `usta` veya `satici`. Gönderilmezse sunucu `usta` sayar.
+  /// Sonradan uygulamadan değiştirilemez.
+  final String? userType;
+
   RegisterRequest({
     required this.name,
     required this.email,
@@ -190,6 +206,7 @@ class RegisterRequest {
     required this.password,
     required this.passwordConfirmation,
     this.referralCode,
+    this.userType,
   });
 
   Map<String, dynamic> toJson() {
@@ -201,6 +218,7 @@ class RegisterRequest {
       'password': password,
       'password_confirmation': passwordConfirmation,
       if (code != null && code.isNotEmpty) 'referral_code': code,
+      if (userType != null) 'user_type': userType,
     };
   }
 }

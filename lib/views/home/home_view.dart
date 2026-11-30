@@ -6,6 +6,7 @@ import '../transactions/transactions_view.dart';
 import '../profile/profile_view.dart';
 import '../qr_scanner/qr_scanner_view.dart';
 import '../orders/orders_view.dart';
+import '../referral/referral_view.dart';
 import '../products/products_view.dart';
 import '../../core/responsive/size_config.dart';
 import '../../core/responsive/size_tokens.dart';
@@ -60,12 +61,16 @@ class _HomeViewState extends State<HomeView> {
     final productViewModel = context.watch<ProductViewModel>();
     final bannerViewModel = context.watch<BannerViewModel>();
 
+    // Satıcı barkod okutamaz: QR kartı yerine davet kartı, farklı üst renk.
+    final isSeller = viewModel.user?.isSeller ?? false;
+    final headerColor = isSeller ? AppColors.seller : AppColors.blue;
+
     return Scaffold(
-      backgroundColor: AppColors.blue,
+      backgroundColor: headerColor,
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
-          color: AppColors.blue,
+          color: headerColor,
           onRefresh: () async {
             await Future.wait([
               context.read<HomeViewModel>().init(),
@@ -86,6 +91,8 @@ class _HomeViewState extends State<HomeView> {
                       child: HomeHeader(
                         userName: viewModel.user?.name ?? "Kullanıcı",
                         tokenBalance: viewModel.user?.tokenBalance ?? 0,
+                        color: headerColor,
+                        accountLabel: isSeller ? "Satıcı" : null,
                         cartItemCount: productViewModel.cartCount,
                         onCartTap: () {
                           Navigator.of(context).push(
@@ -127,19 +134,36 @@ class _HomeViewState extends State<HomeView> {
                                 crossAxisSpacing: SizeTokens.p20,
                                 childAspectRatio: 1.2,
                                 children: [
-                                  HomeCard(
-                                    title: "QR Tara",
-                                    subtitle: "Hızlı İşlem",
-                                    icon: Icons.qr_code_scanner_rounded,
-                                    iconColor: AppColors.darkBlue,
-                                    onTap: () {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (_) => const QrScannerView(),
-                                        ),
-                                      );
-                                    },
-                                  ),
+                                  if (isSeller)
+                                    HomeCard(
+                                      title: "Usta Davet Et",
+                                      subtitle: "Davetten Kazan",
+                                      icon: Icons.group_add_outlined,
+                                      iconColor: AppColors.darkBlue,
+                                      onTap: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                const ReferralView(),
+                                          ),
+                                        );
+                                      },
+                                    )
+                                  else
+                                    HomeCard(
+                                      title: "QR Tara",
+                                      subtitle: "Hızlı İşlem",
+                                      icon: Icons.qr_code_scanner_rounded,
+                                      iconColor: AppColors.darkBlue,
+                                      onTap: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                const QrScannerView(),
+                                          ),
+                                        );
+                                      },
+                                    ),
                                   HomeCard(
                                     title: "Kazandıklarım",
                                     subtitle: "Durum Takibi",
