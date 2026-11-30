@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 
 plugins {
@@ -8,9 +9,12 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-val keystorePropertiesFile = rootProject.file("key.properties")
+val keystorePropertiesFile = listOf(
+    rootProject.file("key.properties"),
+    rootProject.file("../keystore_credentials/android/key.properties"),
+).firstOrNull { it.exists() }
 val keystoreProperties = Properties()
-if (keystorePropertiesFile.exists()) {
+if (keystorePropertiesFile != null) {
     keystoreProperties.load(keystorePropertiesFile.inputStream())
 }
 
@@ -30,10 +34,17 @@ android {
 
     signingConfigs {
         create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = keystoreProperties["storeFile"]?.let { file(it) }
-            storePassword = keystoreProperties["storePassword"] as String
+            keyAlias = keystoreProperties["keyAlias"] as String?
+            keyPassword = keystoreProperties["keyPassword"] as String?
+            storePassword = keystoreProperties["storePassword"] as String?
+            storeFile = (keystoreProperties["storeFile"] as String?)?.let {
+                val configuredStoreFile = File(it)
+                if (configuredStoreFile.isAbsolute) {
+                    configuredStoreFile
+                } else {
+                    File(keystorePropertiesFile?.parentFile, it)
+                }
+            }
         }
     }
 

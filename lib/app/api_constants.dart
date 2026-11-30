@@ -34,6 +34,18 @@ class ApiConstants {
   static const String banners = '$baseUrl/api/v1/banners';
   static String bannerClick(int id) => '$banners/$id/click';
 
+  static const String referral = '$baseUrl/api/v1/referral';
+  static const String referralApply = '$baseUrl/api/v1/referral/apply';
+
+  static const String badges = '$baseUrl/api/v1/badges';
+  static const String gifts = '$baseUrl/api/v1/gifts';
+
+  static const String campaigns = '$baseUrl/api/v1/campaigns';
+  static const String setCampaigns = '$baseUrl/api/v1/set-campaigns';
+  static const String firstUseCampaigns = '$baseUrl/api/v1/first-use-campaigns';
+  static const String streakCampaigns = '$baseUrl/api/v1/streak-campaigns';
+  static const String multiplierCampaigns = '$baseUrl/api/v1/multiplier-campaigns';
+
   static const String welcomeBonusClaim = '$baseUrl/api/v1/welcome-bonus/claim';
 
   static const String submitGameScore = '$baseUrl/api/v1/game/score';

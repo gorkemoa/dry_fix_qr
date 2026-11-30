@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../app/app_theme.dart';
 import '../../../core/responsive/size_tokens.dart';
 import '../../../core/widgets/dp_symbol.dart';
-import 'memory_game_button.dart';
 
 class HomeHeader extends StatelessWidget {
   final String userName;
@@ -10,9 +9,6 @@ class HomeHeader extends StatelessWidget {
   final int cartItemCount;
   final VoidCallback? onCartTap;
   final VoidCallback? onNotificationTap;
-  final bool isGamePlayable;
-  final DateTime? nextGamePlayableAt;
-  final VoidCallback? onGameTap;
 
   const HomeHeader({
     super.key,
@@ -21,9 +17,6 @@ class HomeHeader extends StatelessWidget {
     this.cartItemCount = 0,
     this.onCartTap,
     this.onNotificationTap,
-    this.isGamePlayable = false,
-    this.nextGamePlayableAt,
-    this.onGameTap,
   });
 
   String get _greeting {
@@ -76,7 +69,7 @@ class HomeHeader extends StatelessWidget {
               SizeTokens.p24,
               SizeTokens.p10,
               SizeTokens.p24,
-              SizeTokens.p80,
+              SizeTokens.p100,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,12 +138,6 @@ class HomeHeader extends StatelessWidget {
                             ),
                             onPressed: onNotificationTap,
                           ),
-                        ),
-                        SizedBox(height: SizeTokens.p8),
-                        MemoryGameButton(
-                          isPlayable: isGamePlayable,
-                          nextPlayableAt: nextGamePlayableAt,
-                          onTap: onGameTap,
                         ),
                       ],
                     ),

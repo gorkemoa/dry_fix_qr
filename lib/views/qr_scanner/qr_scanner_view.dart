@@ -1,3 +1,4 @@
+import '../../core/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -67,12 +68,17 @@ class _QrScannerViewState extends State<QrScannerView>
 
     setState(() => _isScanning = false);
 
-    final BarcodeCapture? capture =
-        await _controller.analyzeImage(image.path);
+    String? code;
+    try {
+      final BarcodeCapture? capture =
+          await _controller.analyzeImage(image.path);
+      code = capture?.barcodes.firstOrNull?.rawValue;
+    } catch (e) {
+      // Örn. iOS Simulator görselden okumayı desteklemez; sessizce donmasın.
+      Logger.error('QR görsel çözümleme hatası', e);
+    }
 
     if (!mounted) return;
-
-    final String? code = capture?.barcodes.firstOrNull?.rawValue;
 
     if (code == null) {
       setState(() => _isScanning = true);

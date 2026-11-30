@@ -45,6 +45,14 @@ import 'package:upgrader/upgrader.dart';
 import 'views/login/login_view.dart';
 import 'views/home/home_view.dart';
 import 'views/qr_scanner/qr_share_process_view.dart';
+import 'services/referral_service.dart';
+import 'viewmodels/referral_view_model.dart';
+import 'services/badge_service.dart';
+import 'viewmodels/badge_view_model.dart';
+import 'services/campaign_service.dart';
+import 'viewmodels/campaigns_view_model.dart';
+import 'services/gift_service.dart';
+import 'viewmodels/gift_view_model.dart';
 import 'views/splash/splash_view.dart';
 
 void main() async {
@@ -172,6 +180,10 @@ class _MyAppState extends State<MyApp> {
     final bannerService = BannerService(widget.apiClient);
     final welcomeBonusService = WelcomeBonusService(widget.apiClient);
     final gameService = GameService(widget.apiClient);
+    final referralService = ReferralService(widget.apiClient);
+    final badgeService = BadgeService(widget.apiClient);
+    final campaignService = CampaignService(widget.apiClient);
+    final giftService = GiftService(widget.apiClient);
 
     return MultiProvider(
       providers: [
@@ -220,6 +232,14 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(
           create: (_) => GameViewModel(widget.authService, gameService),
         ),
+        ChangeNotifierProvider(
+          create: (_) => ReferralViewModel(referralService),
+        ),
+        ChangeNotifierProvider(create: (_) => BadgeViewModel(badgeService)),
+        ChangeNotifierProvider(
+          create: (_) => CampaignsViewModel(campaignService),
+        ),
+        ChangeNotifierProvider(create: (_) => GiftViewModel(giftService)),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

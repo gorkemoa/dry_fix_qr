@@ -1,3 +1,4 @@
+import 'referral_model.dart';
 class User {
   final int id;
   final String name;
@@ -148,11 +149,15 @@ class AuthResponse {
   final String token;
   final User user;
 
+  /// Kayıtta davet kodu gönderildiyse sonucu.
+  final ReferralApplyResult? referral;
+
   AuthResponse({
     required this.success,
     this.message,
     required this.token,
     required this.user,
+    this.referral,
   });
 
   factory AuthResponse.fromJson(Map<String, dynamic> json) {
@@ -161,6 +166,9 @@ class AuthResponse {
       message: json['message'] as String?,
       token: json['token'] as String,
       user: User.fromJson(json['user']),
+      referral: json['referral'] is Map<String, dynamic>
+          ? ReferralApplyResult.fromJson(json['referral'])
+          : null,
     );
   }
 }
@@ -172,21 +180,27 @@ class RegisterRequest {
   final String password;
   final String passwordConfirmation;
 
+  /// İsteğe bağlı arkadaş davet kodu.
+  final String? referralCode;
+
   RegisterRequest({
     required this.name,
     required this.email,
     required this.phone,
     required this.password,
     required this.passwordConfirmation,
+    this.referralCode,
   });
 
   Map<String, dynamic> toJson() {
+    final code = referralCode?.trim().toUpperCase();
     return {
       'name': name,
       'email': email,
       'phone': phone,
       'password': password,
       'password_confirmation': passwordConfirmation,
+      if (code != null && code.isNotEmpty) 'referral_code': code,
     };
   }
 }

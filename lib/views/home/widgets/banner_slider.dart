@@ -116,7 +116,7 @@ class _BannerCardState extends State<_BannerCard> {
   bool _isLoading = false;
 
   String _formatDateShort(String dateStr) {
-    if (dateStr.isEmpty) return '';
+    if (dateStr.isEmpty) return 'Sınırsız';
     try {
       final date = DateTime.parse(dateStr).toLocal();
       const months = [

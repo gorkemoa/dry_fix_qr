@@ -1,3 +1,5 @@
+int _int(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+
 class HistoryResponse {
   final bool success;
   final List<HistoryItem> data;
@@ -11,11 +13,16 @@ class HistoryResponse {
 
   factory HistoryResponse.fromJson(Map<String, dynamic> json) {
     return HistoryResponse(
-      success: json['success'] as bool,
-      data: (json['data'] as List)
-          .map((e) => HistoryItem.fromJson(e as Map<String, dynamic>))
+      success: json['success'] == true,
+      data: (json['data'] as List? ?? const [])
+          .whereType<Map>()
+          .map((e) => HistoryItem.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
-      meta: HistoryMeta.fromJson(json['meta'] as Map<String, dynamic>),
+      meta: HistoryMeta.fromJson(
+        json['meta'] is Map
+            ? Map<String, dynamic>.from(json['meta'])
+            : const <String, dynamic>{},
+      ),
     );
   }
 
@@ -51,16 +58,16 @@ class HistoryItem {
 
   factory HistoryItem.fromJson(Map<String, dynamic> json) {
     return HistoryItem(
-      id: json['id'] as int,
-      direction: json['direction'] as String,
-      tokenAmount: json['token_amount'] as int,
-      reason: json['reason'] as String,
-      note: json['note'] as String,
-      qr: json['qr'] != null
-          ? QrModel.fromJson(json['qr'] as Map<String, dynamic>)
+      id: _int(json['id']),
+      direction: json['direction'] as String? ?? 'credit',
+      tokenAmount: _int(json['token_amount']),
+      reason: json['reason'] as String? ?? '',
+      note: json['note'] as String? ?? '',
+      qr: json['qr'] is Map
+          ? QrModel.fromJson(Map<String, dynamic>.from(json['qr']))
           : null,
-      orderId: json['order_id'] as int?,
-      createdAt: json['created_at'] as String,
+      orderId: json['order_id'] == null ? null : _int(json['order_id']),
+      createdAt: json['created_at'] as String? ?? '',
     );
   }
 
@@ -82,21 +89,25 @@ class QrModel {
   final int id;
   final String code;
   final int productId;
-  final ProductModel product;
+
+  /// Kampanya ödülü hareketlerinde `null` gelebilir.
+  final ProductModel? product;
 
   QrModel({
     required this.id,
     required this.code,
     required this.productId,
-    required this.product,
+    this.product,
   });
 
   factory QrModel.fromJson(Map<String, dynamic> json) {
     return QrModel(
-      id: json['id'] as int,
-      code: json['code'] as String,
-      productId: json['product_id'] as int,
-      product: ProductModel.fromJson(json['product'] as Map<String, dynamic>),
+      id: _int(json['id']),
+      code: json['code'] as String? ?? '',
+      productId: _int(json['product_id']),
+      product: json['product'] is Map
+          ? ProductModel.fromJson(Map<String, dynamic>.from(json['product']))
+          : null,
     );
   }
 
@@ -105,7 +116,7 @@ class QrModel {
       'id': id,
       'code': code,
       'product_id': productId,
-      'product': product.toJson(),
+      'product': product?.toJson(),
     };
   }
 }
@@ -119,9 +130,9 @@ class ProductModel {
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
-      id: json['id'] as int,
-      name: json['name'] as String,
-      image: json['image'] as String,
+      id: _int(json['id']),
+      name: json['name'] as String? ?? '',
+      image: json['image'] as String? ?? '',
     );
   }
 
@@ -145,10 +156,10 @@ class HistoryMeta {
 
   factory HistoryMeta.fromJson(Map<String, dynamic> json) {
     return HistoryMeta(
-      currentPage: json['current_page'] as int,
-      perPage: json['per_page'] as int,
-      total: json['total'] as int,
-      lastPage: json['last_page'] as int,
+      currentPage: json['current_page'] == null ? 1 : _int(json['current_page']),
+      perPage: _int(json['per_page']),
+      total: _int(json['total']),
+      lastPage: json['last_page'] == null ? 1 : _int(json['last_page']),
     );
   }
 

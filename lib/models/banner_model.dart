@@ -1,3 +1,5 @@
+int _int(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+
 class BannerProductModel {
   final int id;
   final String name;
@@ -15,11 +17,11 @@ class BannerProductModel {
 
   factory BannerProductModel.fromJson(Map<String, dynamic> json) {
     return BannerProductModel(
-      id: json['id'] as int,
-      name: json['name'] as String,
-      image: json['image'] as String,
-      price: json['price'] as String,
-      tokenPrice: json['token_price'] as int,
+      id: _int(json['id']),
+      name: json['name'] as String? ?? '',
+      image: json['image'] as String? ?? '',
+      price: json['price']?.toString() ?? '',
+      tokenPrice: _int(json['token_price']),
     );
   }
 
@@ -59,17 +61,18 @@ class BannerModel {
 
   factory BannerModel.fromJson(Map<String, dynamic> json) {
     return BannerModel(
-      id: json['id'] as int,
-      title: json['title'] as String,
-      image: json['image'] as String,
-      productId: json['product_id'] as int,
-      sortOrder: json['sort_order'] as int,
-      clickCount: json['click_count'] as int,
-      startsAt: json['starts_at'] as String,
-      endsAt: json['ends_at'] as String,
-      product: json['product'] != null
+      id: _int(json['id']),
+      title: json['title'] as String? ?? '',
+      image: json['image'] as String? ?? '',
+      productId: _int(json['product_id']),
+      sortOrder: _int(json['sort_order']),
+      clickCount: _int(json['click_count']),
+      // Panelde "Sınırsız" seçilen tarihler null gelir; boş metin = sınırsız.
+      startsAt: json['starts_at'] as String? ?? '',
+      endsAt: json['ends_at'] as String? ?? '',
+      product: json['product'] is Map
           ? BannerProductModel.fromJson(
-              json['product'] as Map<String, dynamic>,
+              Map<String, dynamic>.from(json['product'] as Map),
             )
           : null,
     );
@@ -98,10 +101,11 @@ class BannerResponse {
 
   factory BannerResponse.fromJson(Map<String, dynamic> json) {
     return BannerResponse(
-      data: (json['data'] as List)
-          .map((e) => BannerModel.fromJson(e as Map<String, dynamic>))
+      data: (json['data'] as List? ?? const [])
+          .whereType<Map>()
+          .map((e) => BannerModel.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
-      success: json['success'] as bool,
+      success: json['success'] == true,
     );
   }
 

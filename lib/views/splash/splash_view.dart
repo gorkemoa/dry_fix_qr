@@ -5,6 +5,7 @@ import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import '../../core/responsive/size_config.dart';
 import '../../core/responsive/size_tokens.dart';
 import '../../app/app_theme.dart';
+import '../../services/meta_app_events_service.dart';
 import '../../viewmodels/splash_view_model.dart';
 
 class SplashView extends StatefulWidget {
@@ -22,17 +23,26 @@ class _SplashViewState extends State<SplashView> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // App Tracking Transparency
       try {
-        final status =
-            await AppTrackingTransparency.trackingAuthorizationStatus;
+        var status = await AppTrackingTransparency.trackingAuthorizationStatus;
         if (status == TrackingStatus.notDetermined) {
           // Bir miktar gecikme iOS 15+ için önerilir (Splash ekranı oturana kadar)
           await Future.delayed(const Duration(milliseconds: 1000));
-          await AppTrackingTransparency.requestTrackingAuthorization();
+          status = await AppTrackingTransparency.requestTrackingAuthorization();
         }
+
+        // ATT sonucuna göre Facebook SDK ATE (AdvertiserTrackingEnabled)
+        // bayrağını ayarla. logAppOpen'dan ÖNCE çağrılmalı ki olay ATE=True
+        // ile gönderilsin.
+        await MetaAppEventsService.setAdvertiserTracking(
+          enabled: status == TrackingStatus.authorized,
+        );
       } catch (e) {
         debugPrint("App Tracking Transparency error: $e");
       }
 
+      await MetaAppEventsService.logAppOpen();
+
+      if (!mounted) return;
       final viewModel = context.read<SplashViewModel>();
       viewModel.init().then((_) {
         viewModel.controller?.addListener(() {

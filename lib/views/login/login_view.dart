@@ -39,6 +39,8 @@ class _LoginViewState extends State<LoginView> {
   final TextEditingController _regPassController = TextEditingController();
   final TextEditingController _regPassConfirmController =
       TextEditingController();
+  final TextEditingController _regReferralController =
+      TextEditingController();
   bool _isAccepted = false;
   bool _isKvkkAccepted = false;
 
@@ -328,7 +330,7 @@ class _LoginViewState extends State<LoginView> {
           hint: "(5xx) xxx xx xx",
           icon: Icons.phone_outlined,
           keyboardType: TextInputType.phone,
-          textInputAction: TextInputAction.done,
+          textInputAction: TextInputAction.next,
           prefixText: '+90 ',
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
@@ -337,6 +339,21 @@ class _LoginViewState extends State<LoginView> {
               if (newValue.text.startsWith('0')) return oldValue;
               return newValue;
             }),
+          ],
+        ),
+        SizedBox(height: SizeTokens.p16),
+        _buildTextField(
+          controller: _regReferralController,
+          hint: "Davet kodu (isteğe bağlı)",
+          icon: Icons.card_giftcard_rounded,
+          textCapitalization: TextCapitalization.characters,
+          textInputAction: TextInputAction.done,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp('[a-zA-Z0-9]')),
+            LengthLimitingTextInputFormatter(12),
+            TextInputFormatter.withFunction(
+              (_, v) => v.copyWith(text: v.text.toUpperCase()),
+            ),
           ],
         ),
         SizedBox(height: SizeTokens.p16),
@@ -487,8 +504,22 @@ class _LoginViewState extends State<LoginView> {
               phone: '+90${_regPhoneController.text}',
               password: _regPassController.text,
               passwordConfirmation: _regPassConfirmController.text,
+              referralCode: _regReferralController.text,
             );
+            final messenger = ScaffoldMessenger.of(context);
             final success = await viewModel.register(request);
+            final referral = viewModel.referralResult;
+            if (success && referral != null && referral.message.isNotEmpty) {
+              messenger.showSnackBar(
+                SnackBar(
+                  content: Text(referral.message),
+                  behavior: SnackBarBehavior.floating,
+                  backgroundColor: referral.applied
+                      ? const Color(0xFF16A34A)
+                      : const Color(0xFFD97706),
+                ),
+              );
+            }
             if (success && mounted) {
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(builder: (_) => const HomeView()),
