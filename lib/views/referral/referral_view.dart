@@ -12,6 +12,7 @@ import '../../core/widgets/dp_symbol.dart';
 import '../../models/qr_verify_response.dart' show GiftProduct;
 import '../../models/referral_model.dart';
 import '../../viewmodels/referral_view_model.dart';
+import 'widgets/seller_share_card.dart';
 
 /// "Arkadaşını Davet Et" sayfası.
 class ReferralView extends StatefulWidget {
@@ -72,9 +73,19 @@ class _ReferralViewState extends State<ReferralView> {
               children: [
                 _HeroCard(summary: s),
                 SizedBox(height: SizeTokens.p16),
+                if (s.sellerShare != null) ...[
+                  SellerShareCard(share: s.sellerShare!),
+                  SizedBox(height: SizeTokens.p16),
+                ],
                 _CodeCard(code: s.code, shareText: s.shareText),
                 SizedBox(height: SizeTokens.p16),
-                _StatsRow(stats: s.stats),
+                _StatsRow(
+                  stats: s.stats,
+                  // Satıcıda ekip payından ayrı olduğu anlaşılsın.
+                  earnedLabel: s.sellerShare != null
+                      ? 'Davet ödülü'
+                      : 'Kazancın',
+                ),
                 // Satıcı davet kodu giremez (sunucu da can_apply=false yollar).
                 if (s.rules.canApply && !isSellerAccount(context)) ...[
                   SizedBox(height: SizeTokens.p32),
@@ -307,7 +318,8 @@ class _CodeCard extends StatelessWidget {
 
 class _StatsRow extends StatelessWidget {
   final ReferralStats stats;
-  const _StatsRow({required this.stats});
+  final String earnedLabel;
+  const _StatsRow({required this.stats, required this.earnedLabel});
 
   @override
   Widget build(BuildContext context) {
@@ -354,7 +366,7 @@ class _StatsRow extends StatelessWidget {
         SizedBox(width: SizeTokens.p8),
         tile('${stats.pending}', 'Bekleyen'),
         SizedBox(width: SizeTokens.p8),
-        tile(formatDp(stats.totalEarned), 'Kazancın', dp: true),
+        tile(formatDp(stats.totalEarned), earnedLabel, dp: true),
       ],
     );
   }
@@ -714,7 +726,43 @@ class _InviteRow extends StatelessWidget {
             SizedBox(height: SizeTokens.p8),
             AppProgressBar(value: i.scans / i.required),
           ],
+          if (i.share != null) ...[
+            SizedBox(height: SizeTokens.p8),
+            _ShareLine(share: i.share!),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// "%50 pay · Bitiş: 04.12.2027 · 310 DP"
+class _ShareLine extends StatelessWidget {
+  final InviteShare share;
+  const _ShareLine({required this.share});
+
+  @override
+  Widget build(BuildContext context) {
+    final until = share.until;
+    String two(int n) => n.toString().padLeft(2, '0');
+    final period = !share.active
+        ? 'Süre doldu'
+        : until != null
+        ? 'Bitiş: ${two(until.day)}.${two(until.month)}.${until.year}'
+        : null;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        [
+          '%${share.percent} pay',
+          ?period,
+          '${formatDp(share.earned)} DP',
+        ].join(' · '),
+        style: TextStyle(
+          color: share.active ? AppColors.darkBlue : AppColors.gray,
+          fontSize: SizeTokens.f12,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

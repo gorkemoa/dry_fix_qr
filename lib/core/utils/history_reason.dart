@@ -81,6 +81,13 @@ HistoryReasonInfo historyReasonInfo(String reason, String note) {
         icon: Icons.handshake_rounded,
         color: Color(0xFF22C55E),
       );
+    case 'seller_share':
+      return const HistoryReasonInfo(
+        title: 'Ekip Payı',
+        reasonText: 'Ekip payı (davet ettiğin usta)',
+        icon: Icons.groups_rounded,
+        color: Color(0xFF0D9488),
+      );
     case 'badge_reward':
       return HistoryReasonInfo(
         title: 'Rozet Ödülü',

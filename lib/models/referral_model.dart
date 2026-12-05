@@ -2,6 +2,12 @@ import 'qr_verify_response.dart' show GiftProduct;
 
 int _int(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 
+/// Tam sayıysa int döner ki ekranda "50.0" görünmesin.
+num _num(dynamic v) {
+  final n = v is num ? v : num.tryParse('$v') ?? 0;
+  return n == n.roundToDouble() ? n.toInt() : n;
+}
+
 Map<String, dynamic>? _map(dynamic v) =>
     v is Map ? Map<String, dynamic>.from(v) : null;
 
@@ -20,6 +26,9 @@ class ReferralSummary {
   final ReferralStats stats;
   final List<ReferralInvite> invites;
 
+  /// Yalnızca satıcı hesapta dolu, ustada null.
+  final SellerShare? sellerShare;
+
   ReferralSummary({
     required this.enabled,
     required this.code,
@@ -28,6 +37,7 @@ class ReferralSummary {
     this.referredBy,
     required this.stats,
     required this.invites,
+    this.sellerShare,
   });
 
   factory ReferralSummary.fromJson(Map<String, dynamic> json) {
@@ -47,6 +57,9 @@ class ReferralSummary {
                 .map(ReferralInvite.fromJson)
                 .toList()
           : const [],
+      sellerShare: _map(json['seller_share']) != null
+          ? SellerShare.fromJson(_map(json['seller_share'])!)
+          : null,
     );
   }
 }
@@ -150,6 +163,9 @@ class ReferralInvite {
   final String? joinedAt;
   final String? rewardedAt;
 
+  /// Satıcı payı; pay tanımlı değilse null.
+  final InviteShare? share;
+
   ReferralInvite({
     required this.id,
     required this.name,
@@ -160,6 +176,7 @@ class ReferralInvite {
     required this.earned,
     this.joinedAt,
     this.rewardedAt,
+    this.share,
   });
 
   factory ReferralInvite.fromJson(Map<String, dynamic> json) {
@@ -173,6 +190,69 @@ class ReferralInvite {
       earned: _int(json['earned']),
       joinedAt: json['joined_at'] as String?,
       rewardedAt: json['rewarded_at'] as String?,
+      share: _map(json['share']) != null
+          ? InviteShare.fromJson(_map(json['share'])!)
+          : null,
+    );
+  }
+}
+
+/// Satıcının, davet ettiği ustaların QR puanından aldığı pay.
+class SellerShare {
+  final bool enabled;
+
+  /// Yeni davetlere uygulanan oran ve süre.
+  final num percent;
+  final int months;
+  final int totalEarned;
+  final int last30Days;
+  final int activeInvitees;
+
+  SellerShare({
+    required this.enabled,
+    required this.percent,
+    required this.months,
+    required this.totalEarned,
+    required this.last30Days,
+    required this.activeInvitees,
+  });
+
+  /// "Nasıl kazanırsın" metni. Ek almayacak şekilde kurulur.
+  String get info =>
+      'Davet ettiğin ustaların okuttuğu puandan $months ay boyunca %$percent pay alırsın.';
+
+  factory SellerShare.fromJson(Map<String, dynamic> json) {
+    return SellerShare(
+      enabled: json['enabled'] == true,
+      percent: _num(json['percent']),
+      months: _int(json['months']),
+      totalEarned: _int(json['total_earned']),
+      last30Days: _int(json['last_30_days']),
+      activeInvitees: _int(json['active_invitees']),
+    );
+  }
+}
+
+/// Tek bir davetlinin payı.
+class InviteShare {
+  final num percent;
+  final DateTime? until;
+  final bool active;
+  final int earned;
+
+  InviteShare({
+    required this.percent,
+    this.until,
+    required this.active,
+    required this.earned,
+  });
+
+  factory InviteShare.fromJson(Map<String, dynamic> json) {
+    return InviteShare(
+      percent: _num(json['percent']),
+      until: DateTime.tryParse('${json['until']}')?.toLocal(),
+      active: json['active'] == true,
+      earned: _int(json['earned']),
     );
   }
 }

@@ -17,6 +17,8 @@ import 'widgets/home_card.dart';
 import 'widgets/history_item.dart';
 import 'widgets/banner_slider.dart';
 import 'widgets/rewards_bar.dart';
+import '../referral/widgets/seller_share_card.dart';
+import '../../viewmodels/referral_view_model.dart';
 import '../../viewmodels/banner_view_model.dart';
 import '../../viewmodels/product_view_model.dart';
 import '../cart/cart_view.dart';
@@ -77,6 +79,7 @@ class _HomeViewState extends State<HomeView> {
               context.read<HomeViewModel>().init(),
               context.read<HistoryViewModel>().fetchHistory(),
               context.read<BannerViewModel>().refresh(),
+              if (isSeller) context.read<ReferralViewModel>().fetch(),
             ]);
           },
           child: viewModel.isLoading && viewModel.user == null
@@ -210,6 +213,15 @@ class _HomeViewState extends State<HomeView> {
                                 ],
                               ),
                             ),
+
+                            if (isSeller)
+                              HomeSellerShare(
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const ReferralView(),
+                                  ),
+                                ),
+                              ),
 
                             // Ödüllerim (banner'ın üstünde yatay kart)
                             Padding(
