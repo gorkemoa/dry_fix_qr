@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../app/app_theme.dart';
 import '../../core/responsive/size_config.dart';
 import '../../core/responsive/size_tokens.dart';
 import '../../core/utils/date_utils.dart';
 import '../../core/widgets/app_ui.dart';
 import '../../models/badge_model.dart';
+import '../../viewmodels/banner_view_model.dart';
+import '../products/product_detail_view.dart';
 import 'widgets/badge_medallion.dart';
+import 'widgets/badge_product_image.dart';
 
 /// Tek rozetin detay sayfası.
 class BadgeDetailView extends StatelessWidget {
@@ -17,6 +21,8 @@ class BadgeDetailView extends StatelessWidget {
     SizeConfig.init(context);
     final b = badge;
     final p = b.progress;
+    final ruleText = b.rule?.summary;
+    final product = b.rule?.targetProduct;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -70,6 +76,42 @@ class BadgeDetailView extends StatelessWidget {
               ],
             ),
           ),
+          if (ruleText != null) ...[
+            SizedBox(height: SizeTokens.p32),
+            const AppSectionHeader('Nasıl kazanılır'),
+            AppCard(
+              onTap: product == null
+                  ? null
+                  : () => _openProduct(context, product.id),
+              child: Row(
+                children: [
+                  product == null
+                      ? const AppIconTile(Icons.qr_code_scanner_rounded)
+                      : BadgeProductImage(
+                          url: product.image,
+                          size: SizeTokens.p56,
+                        ),
+                  SizedBox(width: SizeTokens.p12),
+                  Expanded(
+                    child: Text(
+                      ruleText,
+                      style: TextStyle(
+                        color: AppColors.darkBlue,
+                        fontSize: SizeTokens.f14,
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                  if (product != null)
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.gray,
+                    ),
+                ],
+              ),
+            ),
+          ],
           if (!b.earned && p != null) ...[
             SizedBox(height: SizeTokens.p32),
             const AppSectionHeader('İlerlemen'),
@@ -188,6 +230,25 @@ class BadgeDetailView extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+
+  Future<void> _openProduct(BuildContext context, int productId) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final product = await context.read<BannerViewModel>().fetchProductById(
+      productId,
+    );
+    // Kullanıcı bu arada sayfadan çıktıysa hiçbir şey yapma.
+    if (!context.mounted) return;
+    if (product == null) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Ürün sayfası açılamadı.')),
+      );
+      return;
+    }
+    navigator.push(
+      MaterialPageRoute(builder: (_) => ProductDetailView(product: product)),
     );
   }
 }

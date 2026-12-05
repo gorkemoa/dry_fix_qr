@@ -9,6 +9,7 @@ import '../../models/badge_model.dart';
 import '../../viewmodels/badge_view_model.dart';
 import 'badge_detail_view.dart';
 import 'widgets/badge_medallion.dart';
+import 'widgets/badge_product_image.dart';
 
 /// Rozet vitrini: kazanılanlar renkli, kalanlar gri + ilerleme.
 class BadgesView extends StatefulWidget {
@@ -223,6 +224,7 @@ class _LockedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = badge.progress;
+    final product = badge.rule?.targetProduct;
     return AppCard(
       margin: EdgeInsets.only(bottom: SizeTokens.p12),
       onTap: () => _openDetail(context, badge),
@@ -286,6 +288,28 @@ class _LockedCard extends StatelessWidget {
                           color: AppColors.blue,
                           fontSize: SizeTokens.f12,
                           fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                if (product != null) ...[
+                  SizedBox(height: SizeTokens.p10),
+                  Row(
+                    children: [
+                      BadgeProductImage(
+                        url: product.image,
+                        size: SizeTokens.p32,
+                      ),
+                      SizedBox(width: SizeTokens.p8),
+                      Expanded(
+                        child: Text(
+                          product.name,
+                          style: TextStyle(
+                            color: AppColors.darkBlue,
+                            fontSize: SizeTokens.f12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],

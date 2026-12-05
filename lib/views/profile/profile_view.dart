@@ -1,7 +1,3 @@
-import '../referral/referral_view.dart';
-import '../badges/badges_view.dart';
-import '../gifts/gifts_view.dart';
-import '../campaigns/campaigns_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -197,50 +193,6 @@ class _ProfileViewState extends State<ProfileView> {
 
                   // Balance Card
                   _buildBalanceCard(context, user?.tokenBalance ?? 0),
-
-                  SizedBox(height: SizeTokens.p32),
-
-                  // Ödüller
-                  _buildSectionHeader("Ödüllerim"),
-                  _buildMenuCard([
-                    _buildMenuItem(
-                      icon: Icons.local_offer_outlined,
-                      title: "Kampanyalar",
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const CampaignsView()),
-                        );
-                      },
-                    ),
-                    _buildMenuItem(
-                      icon: Icons.military_tech_outlined,
-                      title: "Rozetlerim",
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const BadgesView()),
-                        );
-                      },
-                    ),
-                    _buildMenuItem(
-                      icon: Icons.card_giftcard_outlined,
-                      title: "Hediyelerim",
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const GiftsView()),
-                        );
-                      },
-                    ),
-                    _buildMenuItem(
-                      icon: Icons.group_add_outlined,
-                      title: "Arkadaşını Davet Et",
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const ReferralView()),
-                        );
-                      },
-                      isLast: true,
-                    ),
-                  ]),
 
                   SizedBox(height: SizeTokens.p32),
 

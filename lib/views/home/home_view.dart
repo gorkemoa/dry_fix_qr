@@ -16,6 +16,7 @@ import 'widgets/home_header.dart';
 import 'widgets/home_card.dart';
 import 'widgets/history_item.dart';
 import 'widgets/banner_slider.dart';
+import 'widgets/rewards_bar.dart';
 import '../../viewmodels/banner_view_model.dart';
 import '../../viewmodels/product_view_model.dart';
 import '../cart/cart_view.dart';
@@ -127,6 +128,9 @@ class _HomeViewState extends State<HomeView> {
                                 horizontal: SizeTokens.p24,
                               ),
                               child: GridView.count(
+                                // Varsayılan güvenli alan boşluğu altta
+                                // fazladan yer bırakmasın.
+                                padding: EdgeInsets.zero,
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 crossAxisCount: 2,
@@ -205,6 +209,17 @@ class _HomeViewState extends State<HomeView> {
                                   ),
                                 ],
                               ),
+                            ),
+
+                            // Ödüllerim (banner'ın üstünde yatay kart)
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                SizeTokens.p24,
+                                SizeTokens.p20,
+                                SizeTokens.p24,
+                                SizeTokens.p20,
+                              ),
+                              child: RewardsBar(showInvite: !isSeller),
                             ),
 
                             // Banner Slider Section

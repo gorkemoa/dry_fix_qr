@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'api_exception.dart';
 import '../../app/api_constants.dart';
 import '../utils/logger.dart';
@@ -120,7 +121,30 @@ class ApiClient {
       }
       return ApiException(message, statusCode: error.response?.statusCode);
     } else {
-      return ApiException('Network error: ${error.message}');
+      // Cevap yoksa asıl sebep çoğu zaman `error.error` içindedir;
+      // `error.message` boş (null) kalabilir.
+      final cause =
+          '${error.type.name}: ${error.error ?? error.message ?? 'sebep yok'} '
+          '(${error.requestOptions.path})';
+      Logger.error('NETWORK ERROR', cause);
+      debugPrint('NETWORK ERROR $cause');
+
+      return ApiException(_networkErrorMessage(error.type));
+    }
+  }
+
+  String _networkErrorMessage(DioExceptionType type) {
+    switch (type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return 'Sunucu zamanında cevap vermedi. Lütfen tekrar deneyin.';
+      case DioExceptionType.connectionError:
+        return 'Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edin.';
+      case DioExceptionType.badCertificate:
+        return 'Güvenli bağlantı kurulamadı.';
+      default:
+        return 'Beklenmeyen bir bağlantı hatası oluştu. Lütfen tekrar deneyin.';
     }
   }
 }

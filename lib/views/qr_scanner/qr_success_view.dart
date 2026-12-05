@@ -9,6 +9,7 @@ import '../../core/utils/format_utils.dart';
 import '../../core/widgets/app_ui.dart';
 import '../../viewmodels/home_view_model.dart';
 import '../../viewmodels/history_view_model.dart';
+import '../../viewmodels/banner_view_model.dart';
 import '../badges/badges_view.dart';
 import '../gifts/gifts_view.dart';
 import '../products/product_detail_view.dart';
@@ -548,12 +549,35 @@ class _ReferralProgress extends StatelessWidget {
   }
 }
 
-class _ProductRow extends StatelessWidget {
+class _ProductRow extends StatefulWidget {
   final ProductVerifyDetail product;
   const _ProductRow({required this.product});
 
   @override
+  State<_ProductRow> createState() => _ProductRowState();
+}
+
+class _ProductRowState extends State<_ProductRow> {
+  late String _image = widget.product.image;
+
+  @override
+  void initState() {
+    super.initState();
+    // Okutma cevabında görsel boş ya da tam adres değilse, ürün
+    // kaydındaki görsel kullanılır.
+    if (!_image.startsWith('http')) _loadImage();
+  }
+
+  Future<void> _loadImage() async {
+    final products = context.read<BannerViewModel?>();
+    final full = await products?.fetchProductById(widget.product.id);
+    if (!mounted || full == null) return;
+    setState(() => _image = full.image);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final product = widget.product;
     return AppCard(
       padding: EdgeInsets.all(SizeTokens.p12),
       onTap: () {
@@ -562,7 +586,7 @@ class _ProductRow extends StatelessWidget {
           categoryId: 0,
           name: product.name,
           description: '',
-          image: product.image,
+          image: _image,
           price: product.price,
           tokenPrice: product.tokenPrice,
           stock: product.stock,
@@ -589,7 +613,7 @@ class _ProductRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(SizeTokens.r10),
             ),
             child: Image.network(
-              product.image,
+              _image,
               fit: BoxFit.contain,
               errorBuilder: (_, _, _) => Icon(
                 Icons.format_paint_outlined,

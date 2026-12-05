@@ -37,6 +37,40 @@ void main() {
     expect(r.totalRewardPaid, 30);
   });
 
+  test('kural metni kapsama göre üretilir', () {
+    String? text(Map<String, dynamic> rule) => BadgeRule.fromJson(rule).summary;
+    final product = {'id': 7, 'name': 'A Ürünü', 'image': null};
+
+    expect(
+      text({'type': 'scan_count', 'scope': 'product', 'count': 500, 'days': 0, 'product': product}),
+      'A Ürünü ürününden 500 kez okut',
+    );
+    expect(
+      text({'type': 'scan_count', 'scope': 'category', 'count': 20, 'days': 30,
+            'category': {'id': 10, 'name': 'Astar'}}),
+      'Astar kategorisinden 20 ürün okut (30 gün içinde)',
+    );
+    expect(text({'type': 'scan_count', 'scope': 'all', 'count': 10}), '10 ürün okut');
+    expect(text({'type': 'scan_count', 'scope': 'product', 'count': 3, 'product': null}), '3 ürün okut');
+    expect(text({'type': 'manual', 'scope': null, 'count': 0}), isNull);
+    expect(BadgesResponse.fromJson(sample).badges.first.rule, isNull);
+  });
+
+  testWidgets('tek ürün rozetinde ürün kartta ve detayda görünür', (tester) async {
+    tester.view.physicalSize = const Size(1206, 2622);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final badge = BadgeItem.fromJson({
+      ...(sample['badges'] as List).first as Map<String, dynamic>,
+      'rule': {'type': 'scan_count', 'scope': 'product', 'count': 500, 'days': 0,
+               'product': {'id': 7, 'name': 'A Ürünü', 'image': null}, 'category': null},
+    });
+    await tester.pumpWidget(MaterialApp(home: BadgeDetailView(badge: badge)));
+    await tester.pumpAndSettle();
+    expect(find.text('Nasıl kazanılır'), findsOneWidget);
+    expect(find.text('A Ürünü ürününden 500 kez okut'), findsOneWidget);
+  });
+
   testWidgets('vitrin ve detay sayfası çizilir', (tester) async {
     tester.view.physicalSize = const Size(1206, 2622);
     tester.view.devicePixelRatio = 3;

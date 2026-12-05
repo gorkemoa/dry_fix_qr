@@ -64,6 +64,9 @@ class BadgeItem {
   final int rewardPaid;
   final BadgeProgress? progress;
 
+  /// Kazanma kuralı. Eski cevaplarda bulunmayabilir.
+  final BadgeRule? rule;
+
   BadgeItem({
     required this.id,
     required this.code,
@@ -80,11 +83,13 @@ class BadgeItem {
     this.earnedAt,
     required this.rewardPaid,
     this.progress,
+    this.rule,
   });
 
   factory BadgeItem.fromJson(Map<String, dynamic> json) {
     final gift = _map(json['gift']);
     final progress = _map(json['progress']);
+    final rule = _map(json['rule']);
     return BadgeItem(
       id: _int(json['id']),
       code: json['code'] as String? ?? '',
@@ -103,6 +108,7 @@ class BadgeItem {
       earnedAt: json['earned_at'] as String?,
       rewardPaid: _int(json['reward_paid']),
       progress: progress != null ? BadgeProgress.fromJson(progress) : null,
+      rule: rule != null ? BadgeRule.fromJson(rule) : null,
     );
   }
 }
@@ -127,6 +133,78 @@ class BadgeProgress {
       current: _int(json['current']),
       target: _int(json['target']),
       percent: _int(json['percent']),
+    );
+  }
+}
+
+/// Rozetin kazanma kuralı (`rule` alanı).
+class BadgeRule {
+  /// `scan_count` veya `manual`.
+  final String type;
+
+  /// `all`, `category`, `product`; `manual` rozetlerde null.
+  final String? scope;
+  final int count;
+
+  /// 0 ise süre sınırı yok.
+  final int days;
+  final BadgeRuleTarget? product;
+  final BadgeRuleTarget? category;
+
+  BadgeRule({
+    required this.type,
+    this.scope,
+    required this.count,
+    this.days = 0,
+    this.product,
+    this.category,
+  });
+
+  /// Tek ürün kuralındaki ürün; diğer kapsamlarda null.
+  BadgeRuleTarget? get targetProduct => scope == 'product' ? product : null;
+
+  /// Kullanıcıya gösterilecek kural cümlesi; elle verilen rozette null.
+  /// İlgili ürün/kategori gelmezse genel metne düşülür.
+  String? get summary {
+    if (type != 'scan_count' || count <= 0) return null;
+    final productName = targetProduct?.name ?? '';
+    final categoryName = scope == 'category' ? category?.name ?? '' : '';
+    final base = productName.isNotEmpty
+        ? '$productName ürününden $count kez okut'
+        : categoryName.isNotEmpty
+        ? '$categoryName kategorisinden $count ürün okut'
+        : '$count ürün okut';
+    return days > 0 ? '$base ($days gün içinde)' : base;
+  }
+
+  factory BadgeRule.fromJson(Map<String, dynamic> json) {
+    final product = _map(json['product']);
+    final category = _map(json['category']);
+    return BadgeRule(
+      type: json['type'] as String? ?? '',
+      scope: json['scope'] as String?,
+      count: _int(json['count']),
+      days: _int(json['days']),
+      product: product != null ? BadgeRuleTarget.fromJson(product) : null,
+      category: category != null ? BadgeRuleTarget.fromJson(category) : null,
+    );
+  }
+}
+
+/// Kuralın bağlı olduğu ürün ya da kategori.
+class BadgeRuleTarget {
+  final int id;
+  final String name;
+  final String? image;
+
+  BadgeRuleTarget({required this.id, required this.name, this.image});
+
+  factory BadgeRuleTarget.fromJson(Map<String, dynamic> json) {
+    final image = json['image'] as String?;
+    return BadgeRuleTarget(
+      id: _int(json['id']),
+      name: json['name'] as String? ?? '',
+      image: (image == null || image.trim().isEmpty) ? null : image,
     );
   }
 }
