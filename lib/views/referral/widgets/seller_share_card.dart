@@ -17,12 +17,6 @@ class SellerShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = TextStyle(
-      color: AppColors.gray,
-      fontSize: SizeTokens.f12,
-      height: 1.4,
-    );
-
     return AppCard(
       onTap: onTap,
       child: SizedBox(
@@ -56,17 +50,12 @@ class SellerShareCard extends StatelessWidget {
             SizedBox(height: SizeTokens.p4),
             Text(
               'Son 30 gün: ${formatDp(share.last30Days)} DP · '
-              'Pay süren usta: ${share.activeInvitees}',
+              'Aktif usta: ${share.activeInvitees}',
               style: TextStyle(
                 color: AppColors.darkBlue,
                 fontSize: SizeTokens.f13,
                 fontWeight: FontWeight.w600,
               ),
-            ),
-            SizedBox(height: SizeTokens.p8),
-            Text(
-              share.enabled ? share.info : 'Ekip payı şu an kapalı.',
-              style: muted,
             ),
           ],
         ),
